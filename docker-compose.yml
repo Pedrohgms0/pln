@@ -12,10 +12,12 @@ services:
       - QDRANT_HOST=qdrant
       - QDRANT_PORT=6333
       - USE_MINIO=${USE_MINIO:-false}
+      - USE_N8N=${USE_N8N:-false}
       - MINIO_ENDPOINT=minio:9000
       - MINIO_ACCESS_KEY=minioadmin
       - MINIO_SECRET_KEY=minioadmin
       - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - N8N_TEST_WEBHOOK_URL=${N8N_TEST_WEBHOOK_URL:-http://n8n:5678/webhook-test/agent-proxy}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - MODEL_QA_GENERATOR=${MODEL_QA_GENERATOR}
       - GLINER_BERT=${GLINER_BERT:-false}
@@ -33,7 +35,6 @@ services:
       - ./data:/app/data
     depends_on:
       - qdrant
-      - n8n
       - postgres
     networks:
       - rag-network
@@ -205,6 +206,7 @@ services:
 
   # n8n - Automação e Orquestração de Workflows
   n8n:
+    profiles: ["n8n"]
     container_name: n8n
     image: n8nio/n8n:latest
     ports:
@@ -248,4 +250,4 @@ networks:
     driver: bridge
 
 volumes:
-  pgadmin_data: 
+  pgadmin_data:

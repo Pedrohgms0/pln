@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0095_Epidemiologia_do_Câncer_do_Trato_Gastrointestinal_em_Itumbiara,_Goiás,_entre_1999_e_2019.pdf",44556,29322,True,36,30,Seção bibliográfica removida; revisar o ponto de corte. 30 linhas repetitivas ou paginação removidas. 36 citações bibliográficas removidas.,ok

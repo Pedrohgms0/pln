@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0081_Tabagismo,_consumo_de_álcool_e_câncer_de_cabeça_e_pescoço_nas_regiões_Sudeste,_Sul_e_Centro-Oeste_do.pdf",113850,84178,True,59,100,Seção bibliográfica removida; revisar o ponto de corte. 100 linhas repetitivas ou paginação removidas. 59 citações bibliográficas removidas.,ok

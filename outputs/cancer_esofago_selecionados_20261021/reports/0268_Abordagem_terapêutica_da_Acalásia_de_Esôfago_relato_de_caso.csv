@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0268_Abordagem_terapêutica_da_Acalásia_de_Esôfago_relato_de_caso.pdf,26103,20305,True,23,13,Seção bibliográfica removida; revisar o ponto de corte. 13 linhas repetitivas ou paginação removidas. 23 citações bibliográficas removidas.,ok

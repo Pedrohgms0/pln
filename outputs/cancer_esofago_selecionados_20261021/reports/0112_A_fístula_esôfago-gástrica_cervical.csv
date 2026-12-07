@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0112_A_fístula_esôfago-gástrica_cervical.pdf,20270,14597,True,23,11,Seção bibliográfica removida; revisar o ponto de corte. 11 linhas repetitivas ou paginação removidas. 23 citações bibliográficas removidas.,ok

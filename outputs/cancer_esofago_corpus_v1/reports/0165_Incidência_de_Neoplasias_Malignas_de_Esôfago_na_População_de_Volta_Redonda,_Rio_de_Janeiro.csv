@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0165_Incidência_de_Neoplasias_Malignas_de_Esôfago_na_População_de_Volta_Redonda,_Rio_de_Janeiro.pdf",16131,12846,True,7,7,Seção bibliográfica removida; revisar o ponto de corte. 7 linhas repetitivas ou paginação removidas. 7 citações bibliográficas removidas.,ok

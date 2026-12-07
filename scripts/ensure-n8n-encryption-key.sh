@@ -13,7 +13,18 @@ mkdir -p "$N8N_DIR"
 if [[ -f "$CONFIG_FILE" ]]; then
   echo "✅ Arquivo de configuração do n8n já existe: $CONFIG_FILE"
   # Valida JSON simples
-  if ! jq -e . "$CONFIG_FILE" >/dev/null 2>&1; then
+  if ! python3 -c '
+import json
+import sys
+
+try:
+    config = json.load(open(sys.argv[1], encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    sys.exit(1)
+
+key = config.get("encryptionKey")
+sys.exit(0 if isinstance(key, str) and key else 1)
+' "$CONFIG_FILE" >/dev/null 2>&1; then
     echo "⚠️ Arquivo config existe mas não é JSON válido. Fazendo backup e recriando..."
     cp "$CONFIG_FILE" "$CONFIG_FILE.bak.$(date +%s)"
   else

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0070_O_trabalho_de_assistentes_sociais_em_uma_unidade_de_cuidados_paliativos.pdf,56931,43597,True,36,65,Seção bibliográfica removida; revisar o ponto de corte. 65 linhas repetitivas ou paginação removidas. 36 citações bibliográficas removidas.,ok

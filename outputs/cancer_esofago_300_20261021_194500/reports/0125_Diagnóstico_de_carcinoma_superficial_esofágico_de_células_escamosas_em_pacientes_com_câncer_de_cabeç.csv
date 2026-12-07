@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0125_Diagnóstico_de_carcinoma_superficial_esofágico_de_células_escamosas_em_pacientes_com_câncer_de_cabeç.pdf,200602,175957,True,188,19,Seção bibliográfica removida; revisar o ponto de corte. 19 linhas repetitivas ou paginação removidas. 188 citações bibliográficas removidas.,ok

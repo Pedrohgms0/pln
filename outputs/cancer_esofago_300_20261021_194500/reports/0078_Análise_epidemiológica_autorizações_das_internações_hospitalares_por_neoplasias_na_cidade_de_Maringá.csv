@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0078_Análise_epidemiológica_autorizações_das_internações_hospitalares_por_neoplasias_na_cidade_de_Maringá.pdf,27780,23787,True,8,20,Seção bibliográfica removida; revisar o ponto de corte. 20 linhas repetitivas ou paginação removidas. 8 citações bibliográficas removidas.,ok

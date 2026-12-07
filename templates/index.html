@@ -3243,116 +3243,61 @@ DOCUMENTO:
         }
         
         async function sendToTestWebhook(message) {
-            // Add user message
             addSemanticMessage('user', message);
-            
-            // Clear input
             semanticInput.value = '';
-            
-            // Send via HTTP request
             isProcessing = true;
             updateSemanticButton();
-            
+
             try {
-                // Verificar se há uma sessão ativa - se não houver, criar uma automaticamente
                 if (!currentSessionId) {
-                    console.log('🔍 Nenhuma sessão ativa encontrada para webhook de teste, criando sessão automática...');
-                    try {
-                        const response = await fetch('/api/sessions', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ name: 'Sessão Automática (Teste)' })
-                        });
-                        
-                        const result = await response.json();
-                        if (result.success) {
-                            currentSessionId = result.session_id;
-                            console.log('✅ Sessão automática criada para teste:', currentSessionId);
-                        } else {
-                            console.warn('⚠️ Não foi possível criar sessão automática para teste, usando null');
-                        }
-                    } catch (error) {
-                        console.warn('⚠️ Erro ao criar sessão automática para teste:', error);
-                    }
+                    const sessionResponse = await fetch('/api/sessions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: 'Sessão de teste multi-agente' })
+                    });
+                    const session = await sessionResponse.json();
+                    if (session.success) currentSessionId = session.session_id;
                 }
-                
-                // Organizar collections por modelo (mesmo formato de produção).
-                // O agrupamento usa o data-model do checkbox (que vem do provider da
-                // collection), e não o nome dela — nomes raramente contêm "openai"/"gemini".
+
                 const selectedModels = getSelectedSemanticModels();
                 const organizedModels = {};
                 selectedModels.forEach(modelId => {
-                    const collections = Array.from(
-                        document.querySelectorAll(`input.collection-checkbox[data-model="${modelId}"]:checked`)
-                    ).map(cb => cb.value);
-                    organizedModels[modelId] = { enabled: true, collections };
+                    organizedModels[modelId] = {
+                        enabled: true,
+                        collections: Array.from(document.querySelectorAll(
+                            `input.collection-checkbox[data-model="${modelId}"]:checked`
+                        )).map(cb => cb.value)
+                    };
                 });
-                
-                // Payload no mesmo formato de produção
-                const payload = {
-                    question: message,
-                    session_id: currentSessionId || null,
-                    models: organizedModels,
-                    timestamp: Date.now() / 1000 // Unix timestamp como no serviço principal
-                };
-                
-                // Enviar diretamente para o webhook de teste do N8N
-                const response = await fetch('http://localhost:5678/webhook-test/agent-proxy', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
-                });
-                
-                if (response.ok) {
-                    const rawText = await response.text();
-                    let result;
-                    try {
-                        result = JSON.parse(rawText);
-                    } catch (e) {
-                        addSemanticMessage('error', `❌ Webhook de teste respondeu ${response.status} sem JSON válido. Corpo recebido: "${rawText.slice(0, 300) || '(vazio)'}". Verifique se o workflow chegou ao nó "Respond to Webhook".`);
-                        return;
-                    }
 
-                    // Normalizar resposta como o backend faz (semantic_search_service.search_with_n8n)
-                    if (Array.isArray(result)) result = result[0] || {};
-                    const body = (result && typeof result === 'object' && 'output' in result) ? result.output : result;
-                    const asText = v => (v && typeof v === 'object')
-                        ? (v.response ?? v.content ?? v.text ?? JSON.stringify(v))
-                        : v;
-                    const responses = {};
-                    if (typeof body === 'string') {
-                        // Saída padrão do AI Agent: {"output": "<texto>"}
-                        responses[organizedModels.openai ? 'openai' : 'gemini'] = body;
-                    } else {
-                        ['openai', 'gemini'].forEach(m => {
-                            const v = body?.responses?.[m] ?? body?.[`${m}_response`];
-                            if (v != null && organizedModels[m]) responses[m] = String(asText(v));
-                        });
-                    }
-                    if (Object.keys(responses).length) {
-                        displaySemanticResults(responses, Array.isArray(body?.sources) ? body.sources : []);
-                    } else {
-                        // Fallback para resposta simples
-                        addSemanticMessage('assistant', `✅ Webhook de teste respondeu: ${JSON.stringify(result, null, 2)}`);
-                    }
-                } else {
-                    const errorText = await response.text();
-                    addSemanticMessage('error', `❌ Erro no webhook de teste (${response.status}): ${errorText}`);
+                const response = await fetch('/api/semantic-search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: message,
+                        session_id: currentSessionId || null,
+                        models: organizedModels,
+                        use_test_webhook: true
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    addSemanticMessage('error', `❌ ${result.error || `Erro ${response.status} ao chamar o n8n`}`);
+                    return;
                 }
-                
+                if (result.responses && Object.keys(result.responses).length) {
+                    displaySemanticResults(result.responses, result.sources || []);
+                } else {
+                    addSemanticMessage('error', 'O workflow respondeu, mas não retornou uma resposta reconhecida. Confira o nó Respond to Webhook.');
+                }
             } catch (error) {
-                console.error('Erro ao enviar para webhook de teste:', error);
-                addSemanticMessage('error', `❌ Erro de conexão: ${error.message}`);
+                addSemanticMessage('error', `❌ Erro ao chamar o webhook de teste: ${error.message}`);
             } finally {
                 isProcessing = false;
                 updateSemanticButton();
             }
         }
-        
+
         async function sendSemanticMessage() {
             const message = semanticInput.value.trim();
             if (!message || isProcessing) return;

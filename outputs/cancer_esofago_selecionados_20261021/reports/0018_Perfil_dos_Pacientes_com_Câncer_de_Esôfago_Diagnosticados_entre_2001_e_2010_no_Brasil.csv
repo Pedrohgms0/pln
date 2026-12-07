@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0018_Perfil_dos_Pacientes_com_Câncer_de_Esôfago_Diagnosticados_entre_2001_e_2010_no_Brasil.pdf,33982,26159,True,32,17,Seção bibliográfica removida; revisar o ponto de corte. 17 linhas repetitivas ou paginação removidas. 32 citações bibliográficas removidas.,ok

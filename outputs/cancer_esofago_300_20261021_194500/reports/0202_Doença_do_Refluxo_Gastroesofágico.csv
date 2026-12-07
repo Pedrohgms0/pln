@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0202_Doença_do_Refluxo_Gastroesofágico.pdf,30443,25151,True,42,7,Seção bibliográfica removida; revisar o ponto de corte. 7 linhas repetitivas ou paginação removidas. 42 citações bibliográficas removidas.,ok

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0155_Câncer_e_alimentos_ultraprocessados_o_que_revelam_as_evidências_atuais.pdf,48090,39037,True,30,54,Seção bibliográfica removida; revisar o ponto de corte. 54 linhas repetitivas ou paginação removidas. 30 citações bibliográficas removidas.,ok

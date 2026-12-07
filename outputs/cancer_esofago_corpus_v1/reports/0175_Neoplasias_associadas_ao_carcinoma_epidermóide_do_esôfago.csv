@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0175_Neoplasias_associadas_ao_carcinoma_epidermóide_do_esôfago.pdf,20652,18402,True,11,5,Seção bibliográfica removida; revisar o ponto de corte. 5 linhas repetitivas ou paginação removidas. 11 citações bibliográficas removidas.,ok

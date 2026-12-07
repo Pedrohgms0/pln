@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0036_ESTUDO_DE_CASO_DE_PACIENTE_COM_CÂNCER_DE_ESÔFAGO_EM_USO_DE_ALIMENTAÇÃO_POR_SONDA.pdf,14524,13342,True,8,10,Seção bibliográfica removida; revisar o ponto de corte. 10 linhas repetitivas ou paginação removidas. 8 citações bibliográficas removidas.,ok

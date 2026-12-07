@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0154_A_Prevalência_do_câncer_colorretal_associado_ao_papiloma_vírus_humano.pdf,31539,24506,True,13,22,Seção bibliográfica removida; revisar o ponto de corte. 22 linhas repetitivas ou paginação removidas. 13 citações bibliográficas removidas.,ok

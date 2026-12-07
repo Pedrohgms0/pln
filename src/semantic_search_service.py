@@ -61,7 +61,7 @@ class SemanticSearchService:
     
     def search_with_n8n(self, question: str, collection_names: List[str] = None, 
                        openai_enabled: bool = False, gemini_enabled: bool = False,
-                       session_id: str = None) -> Dict[str, Any]:
+                       session_id: str = None, use_test_webhook: bool = False) -> Dict[str, Any]:
         """
         Executa busca semântica usando N8N para orquestração de múltiplos modelos de IA.
         
@@ -77,7 +77,10 @@ class SemanticSearchService:
         """
         try:
             # Verificar se N8N_WEBHOOK_URL está configurada
-            if not self.n8n_webhook_url:
+            n8n_webhook_url = (
+                config.N8N_TEST_WEBHOOK_URL if use_test_webhook else self.n8n_webhook_url
+            )
+            if not n8n_webhook_url:
                 return {
                     'success': False,
                     'error': 'N8N_WEBHOOK_URL não configurada no .env'
@@ -85,10 +88,10 @@ class SemanticSearchService:
             
             # Verificar conectividade com N8N antes de fazer a requisição
             # Extrair URL base do N8N removendo o caminho do webhook
-            if '/webhook-test/' in self.n8n_webhook_url:
-                n8n_base_url = self.n8n_webhook_url.split('/webhook-test/')[0]
-            elif '/webhook/' in self.n8n_webhook_url:
-                n8n_base_url = self.n8n_webhook_url.split('/webhook/')[0]
+            if '/webhook-test/' in n8n_webhook_url:
+                n8n_base_url = n8n_webhook_url.split('/webhook-test/')[0]
+            elif '/webhook/' in n8n_webhook_url:
+                n8n_base_url = n8n_webhook_url.split('/webhook/')[0]
             else:
                 # Fallback: extrair apenas protocolo + host + porta
                 parts = self.n8n_webhook_url.split('/')
@@ -122,7 +125,7 @@ class SemanticSearchService:
             
             # Fazer requisição para o N8N
             response = requests.post(
-                self.n8n_webhook_url,
+                n8n_webhook_url,
                 json=n8n_payload,
                 headers={'Content-Type': 'application/json'},
                 timeout=config.N8N_REQUEST_TIMEOUT  # Timeout configurável

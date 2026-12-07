@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0259_Expressão_de_p53,_p16_E_COX-2_em_carcinoma_escamoso_de_esôfago_e_associação_histopatológica.pdf",30602,24446,True,5,6,Seção bibliográfica removida; revisar o ponto de corte. 6 linhas repetitivas ou paginação removidas. 5 citações bibliográficas removidas.,ok

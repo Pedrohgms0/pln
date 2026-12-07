@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0103_Internações_por_câncer_do_esôfago_no_SUS_no_Rio_Grande_do_Sul,_2021-2023.pdf",88576,81204,True,10,99,Seção bibliográfica removida; revisar o ponto de corte. 99 linhas repetitivas ou paginação removidas. 10 citações bibliográficas removidas.,ok

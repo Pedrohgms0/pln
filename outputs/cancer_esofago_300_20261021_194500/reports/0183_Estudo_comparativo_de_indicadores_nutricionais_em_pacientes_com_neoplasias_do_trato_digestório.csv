@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0183_Estudo_comparativo_de_indicadores_nutricionais_em_pacientes_com_neoplasias_do_trato_digestório.pdf,32558,26442,True,49,15,Seção bibliográfica removida; revisar o ponto de corte. 15 linhas repetitivas ou paginação removidas. 49 citações bibliográficas removidas.,ok

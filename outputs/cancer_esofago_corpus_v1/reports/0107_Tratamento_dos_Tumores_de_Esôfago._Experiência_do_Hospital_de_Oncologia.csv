@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0107_Tratamento_dos_Tumores_de_Esôfago._Experiência_do_Hospital_de_Oncologia.pdf,31275,27265,True,0,4,Seção bibliográfica removida; revisar o ponto de corte. 4 linhas repetitivas ou paginação removidas.,ok

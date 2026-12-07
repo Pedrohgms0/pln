@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0135_Diagnóstico_precoce_de_carcinoma_esofágico_Early_diagnosis_of_esophageal_carcinoma.pdf,13505,12071,True,8,4,Seção bibliográfica removida; revisar o ponto de corte. 4 linhas repetitivas ou paginação removidas. 8 citações bibliográficas removidas.,ok

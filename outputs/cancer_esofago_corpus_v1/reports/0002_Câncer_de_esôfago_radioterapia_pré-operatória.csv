@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0002_Câncer_de_esôfago_radioterapia_pré-operatória.pdf,10089,8020,True,0,1,Seção bibliográfica removida; revisar o ponto de corte. 1 linhas repetitivas ou paginação removidas.,ok

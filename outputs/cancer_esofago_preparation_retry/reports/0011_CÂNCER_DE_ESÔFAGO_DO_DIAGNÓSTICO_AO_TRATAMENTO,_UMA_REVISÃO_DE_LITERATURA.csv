@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0011_CÂNCER_DE_ESÔFAGO_DO_DIAGNÓSTICO_AO_TRATAMENTO,_UMA_REVISÃO_DE_LITERATURA.pdf",22718,20997,True,19,20,Seção bibliográfica removida; revisar o ponto de corte. 20 linhas repetitivas ou paginação removidas. 19 citações bibliográficas removidas.,ok

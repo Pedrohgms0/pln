@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0189_O_Manejo_dos_Pacientes_com_Carcinoma_de_Células_Escamosas_do_Esôfago.pdf,16213,12671,True,28,28,Seção bibliográfica removida; revisar o ponto de corte. 28 linhas repetitivas ou paginação removidas. 28 citações bibliográficas removidas.,ok

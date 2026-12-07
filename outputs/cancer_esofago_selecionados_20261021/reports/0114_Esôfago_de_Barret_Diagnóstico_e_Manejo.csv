@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0114_Esôfago_de_Barret_Diagnóstico_e_Manejo.pdf,24105,21044,True,28,40,Seção bibliográfica removida; revisar o ponto de corte. 40 linhas repetitivas ou paginação removidas. 28 citações bibliográficas removidas.,ok

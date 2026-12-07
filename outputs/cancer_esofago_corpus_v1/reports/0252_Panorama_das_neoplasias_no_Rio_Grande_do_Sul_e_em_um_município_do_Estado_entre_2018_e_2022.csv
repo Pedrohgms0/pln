@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0252_Panorama_das_neoplasias_no_Rio_Grande_do_Sul_e_em_um_município_do_Estado_entre_2018_e_2022.pdf,32538,26912,True,21,13,Seção bibliográfica removida; revisar o ponto de corte. 13 linhas repetitivas ou paginação removidas. 21 citações bibliográficas removidas.,ok

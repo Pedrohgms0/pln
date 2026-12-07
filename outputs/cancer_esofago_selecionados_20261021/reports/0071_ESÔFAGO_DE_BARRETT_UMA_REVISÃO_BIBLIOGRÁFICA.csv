@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0071_ESÔFAGO_DE_BARRETT_UMA_REVISÃO_BIBLIOGRÁFICA.pdf,50416,32772,True,81,24,Seção bibliográfica removida; revisar o ponto de corte. 24 linhas repetitivas ou paginação removidas. 81 citações bibliográficas removidas.,ok

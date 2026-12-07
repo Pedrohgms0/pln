@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0021_Epidemiologia_do_câncer_de_esôfago_no_Estado_do_Rio_Grande_do_Norte_no_período_de_2019_a_2024.pdf,14747,11983,True,2,22,Seção bibliográfica removida; revisar o ponto de corte. 22 linhas repetitivas ou paginação removidas. 2 citações bibliográficas removidas.,ok

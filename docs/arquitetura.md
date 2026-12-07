@@ -9,7 +9,7 @@
 | Vetores | Qdrant | Vetores densos, vetores esparsos e metadados dos trechos |
 | Arquivos | Disco local ou MinIO | Originais enviados e versões processadas |
 | Sessões | PostgreSQL | Sessões e histórico de mensagens |
-| Workflows | n8n | Orquestração externa e chamadas de agentes/modelos |
+| Workflows | n8n (opcional) | Orquestração externa quando `USE_N8N=true` |
 | NER opcional | FastAPI, GLiNER e BERTimbau | Extração de entidades e treinamento de checkpoints |
 | Modelos externos | OpenAI e Google Gemini | Embeddings, chat e geração de Q&A |
 
@@ -22,13 +22,14 @@ Navegador
 Flask (app.py)
    ├── DocumentProcessor ──► arquivos locais ou MinIO
    ├── QdrantVectorStore ──► Qdrant
-   ├── ChatManager ────────► n8n ──► PostgreSQL
+   ├── ChatManager ────────► Qdrant + OpenAI (modo local padrão)
+   │                    └──► n8n ──► PostgreSQL (opcional)
    ├── SessionService ─────► PostgreSQL
    ├── OpenAI/Gemini APIs
    └── GlinerBertClient ───► FastAPI GLiNER/BERTimbau
 ```
 
-Todos os containers usam a rede `rag-network`. Dentro dela, os serviços são acessados pelos nomes `qdrant`, `postgres`, `n8n`, `minio` e `gliner-bert`.
+Todos os containers usam a rede `rag-network`. Dentro dela, os serviços são acessados pelos nomes `qdrant`, `postgres`, `n8n`, `minio` e `gliner-bert`. O chat local usa Qdrant e a chave de modelo já configurada para a aplicação; não depende do volume nem da chave de criptografia do n8n. Para usar o webhook n8n, defina `USE_N8N=true` e inicie o profile `n8n`.
 
 ## Backend principal
 
@@ -95,7 +96,7 @@ pergunta
   → seleciona collections
   → recuperação densa, lexical ou híbrida
   → monta contexto com os melhores chunks
-  → consulta modelo/workflow
+  → consulta modelo local ou workflow n8n quando `USE_N8N=true`
   → retorna resposta e fontes
   → persiste mensagens quando há sessão
 ```

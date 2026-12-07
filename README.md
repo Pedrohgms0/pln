@@ -289,11 +289,11 @@ O script:
 
 - cria `.env` a partir de `env.example` (se ainda não existir);
 - pede para você colar a `OPENAI_API_KEY`;
-- sobe todos os serviços (app, Qdrant, PostgreSQL, pgAdmin, n8n). MinIO é opcional (`--profile minio`).
+- sobe o app, Qdrant, PostgreSQL e pgAdmin. O chat local funciona sem n8n ou sua chave de criptografia; para ativar os workflows, defina `USE_N8N=true` (n8n é opcional, profile `n8n`). MinIO é opcional (`--profile minio`).
 
 #### Sobre `./setup.sh --dev`
 
-Para **usar as funcionalidades** da plataforma (upload, chat, collections, n8n, etc.), **não use `--dev`**. O comando padrão `./setup.sh` basta.
+Para **usar as funcionalidades** da plataforma (upload, chat e collections), **não use `--dev`**. O comando padrão `./setup.sh` basta. O chat usa Qdrant e o modelo configurado no `.env`; n8n só é iniciado quando `USE_N8N=true`.
 
 Use `--dev` **somente se for mexer no código-fonte** (`src/`, `templates/`, `static/`). Nesse modo o script:
 
@@ -379,10 +379,11 @@ docker compose --profile gliner up -d --force-recreate rag-demo-app
 | Qdrant | http://localhost:6333/dashboard | — |
 | PostgreSQL | `localhost:5432` | `chat_user` / `chat_password` |
 | pgAdmin | http://localhost:5050 | `admin@example.com` / `admin` |
+| n8n (opcional) | http://localhost:5678 | `admin` / `admin123` |
+| GLiNER (padrão) | http://localhost:8080/health | — (sobe com `--profile gliner`, ligado por padrão) |
 
 > MinIO é opcional (uso avançado). Se habilitado com `docker compose --profile minio up -d`, o console fica em http://localhost:9001 (`minioadmin` / `minioadmin`).
-| n8n | http://localhost:5678 | `admin` / `admin123` |
-| GLiNER (padrão) | http://localhost:8080/health | — (sobe com `--profile gliner`, ligado por padrão) |
+> n8n também é opcional. Para usar workflows, configure `USE_N8N=true` e inicie com `docker compose --profile n8n up -d n8n`.
 
 Credenciais padrão são só para ambiente educacional local.
 
@@ -728,6 +729,7 @@ MINIO_SECRET_KEY=minioadmin
 MINIO_BUCKET_NAME=documents
 
 # n8n
+USE_N8N=false
 N8N_WEBHOOK_URL=http://localhost:5678/webhook
 N8N_BASIC_AUTH_USER=admin
 N8N_BASIC_AUTH_PASSWORD=admin123

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0168_ANÁLISE_EPIDEMIOLÓGICA_DA_INCIDÊNCIA_DE_NEOPLASIA_MALIGNAS_DO_ESÔFAGO_NO_PIAUÍ_DADOS_DOS_ÚLTIMOS_5_A.pdf,21061,16652,True,11,26,Seção bibliográfica removida; revisar o ponto de corte. 26 linhas repetitivas ou paginação removidas. 11 citações bibliográficas removidas.,ok

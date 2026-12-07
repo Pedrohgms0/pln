@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0007_INTELIGÊNCIA_ARTIFICIAL_NA_ABORDAGEM_DO_CÂNCER_DE_ESÔFAGO.pdf,39192,30333,True,19,54,Seção bibliográfica removida; revisar o ponto de corte. 54 linhas repetitivas ou paginação removidas. 19 citações bibliográficas removidas.,ok

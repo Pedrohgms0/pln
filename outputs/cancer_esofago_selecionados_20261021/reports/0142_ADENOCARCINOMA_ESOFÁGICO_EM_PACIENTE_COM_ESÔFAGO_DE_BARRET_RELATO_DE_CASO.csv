@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0142_ADENOCARCINOMA_ESOFÁGICO_EM_PACIENTE_COM_ESÔFAGO_DE_BARRET_RELATO_DE_CASO.pdf,12409,9875,True,0,26,Seção bibliográfica removida; revisar o ponto de corte. 26 linhas repetitivas ou paginação removidas.,ok

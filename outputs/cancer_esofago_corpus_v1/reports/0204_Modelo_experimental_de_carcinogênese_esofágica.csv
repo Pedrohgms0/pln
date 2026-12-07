@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0204_Modelo_experimental_de_carcinogênese_esofágica.pdf,16699,12425,True,18,6,Seção bibliográfica removida; revisar o ponto de corte. 6 linhas repetitivas ou paginação removidas. 18 citações bibliográficas removidas.,ok

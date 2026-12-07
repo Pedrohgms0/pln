@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0101_Câncer_do_esôfago_em_paciente_com_megaesôfago_chagásico.pdf,24060,17332,True,0,4,Seção bibliográfica removida; revisar o ponto de corte. 4 linhas repetitivas ou paginação removidas.,ok

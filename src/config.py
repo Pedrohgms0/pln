@@ -9,17 +9,17 @@ load_dotenv()
 
 class Config:
     """Configurações principais da aplicação."""
-    
+
     # Flask
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-change-in-production")
     FLASK_ENV = os.getenv("FLASK_ENV", "development")
     DEBUG = FLASK_ENV == "development"
-    
+
     # Qdrant Vector Database
     QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
     QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
     QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", None)  # Opcional para autenticação
-    
+
     # Armazenamento (local por padrão; MinIO é opcional, ver docker-compose --profile minio)
     USE_MINIO = os.getenv("USE_MINIO", "false").strip().lower() in {"1", "true", "yes", "on"}
 
@@ -28,21 +28,27 @@ class Config:
     MINIO_ACCESS_KEY = os.getenv("MINIO_ACCESS_KEY", "minioadmin")
     MINIO_SECRET_KEY = os.getenv("MINIO_SECRET_KEY", "minioadmin")
     MINIO_BUCKET_DOCUMENTS = os.getenv("MINIO_BUCKET_NAME", "documents")
-    
+
     # n8n
+    USE_N8N = (
+        os.getenv("USE_N8N", "false").strip().lower() in {"1", "true", "yes", "on"}
+    )
     N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "http://localhost:5678/webhook")
+    N8N_TEST_WEBHOOK_URL = os.getenv(
+        "N8N_TEST_WEBHOOK_URL", "http://localhost:5678/webhook-test/agent-proxy"
+    )
     N8N_USERNAME = os.getenv("N8N_USERNAME", "admin")
     N8N_PASSWORD = os.getenv("N8N_PASSWORD", "admin123")
     N8N_REQUEST_TIMEOUT = int(os.getenv("N8N_REQUEST_TIMEOUT", "120"))
-    
+
     # OpenAI
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-    
+
     # Google Gemini
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
     GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
-    
+
     # Modelos de Embedding Disponíveis (apenas APIs)
     EMBEDDING_MODELS = {
         "openai": {
@@ -60,14 +66,14 @@ class Config:
             "api_key_env": "GEMINI_API_KEY"
         }
     }
-    
+
     # Modelo padrão de embedding
     DEFAULT_EMBEDDING_MODEL = os.getenv("DEFAULT_EMBEDDING_MODEL", "openai")
-    
+
     # Diretórios
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "uploads")
     DATA_FOLDER = os.getenv("DATA_FOLDER", "data")
-    
+
     # Processamento de documentos
     CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "1000"))
     CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "200"))
@@ -89,16 +95,16 @@ class Config:
         if item.strip()
     ]
     GLINER_STUDY_MAX_CHUNKS = int(os.getenv("GLINER_STUDY_MAX_CHUNKS", "200"))
-    
+
     # Arquivos permitidos
     ALLOWED_EXTENSIONS = {
         'txt', 'pdf', 'doc', 'docx', 'md', 'rtf', 'json'
     }
-    
+
     # Configurações de upload
     MAX_CONTENT_LENGTH = 20 * 1024 * 1024  # 20MB (treino GLiNER JSON BIO)
 
 
 def get_config() -> Config:
     """Retorna a instância de configuração."""
-    return Config() 
+    return Config()

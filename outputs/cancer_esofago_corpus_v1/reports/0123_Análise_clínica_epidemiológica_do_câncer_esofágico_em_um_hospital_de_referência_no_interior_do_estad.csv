@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0123_Análise_clínica_epidemiológica_do_câncer_esofágico_em_um_hospital_de_referência_no_interior_do_estad.pdf,103925,75447,True,72,82,Seção bibliográfica removida; revisar o ponto de corte. 82 linhas repetitivas ou paginação removidas. 72 citações bibliográficas removidas.,ok

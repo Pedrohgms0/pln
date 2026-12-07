@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0214_Timpanismo_em_bovinos,_secundário_à_obstrução_esofágica_por_Citrus_limon_(limão_siciliano).pdf",20738,16863,True,17,5,Seção bibliográfica removida; revisar o ponto de corte. 5 linhas repetitivas ou paginação removidas. 17 citações bibliográficas removidas.,ok

@@ -508,6 +508,9 @@ MINIO_ACCESS_KEY=minioadmin
 MINIO_SECRET_KEY=minioadmin
 MINIO_BUCKET_NAME=documents
 
+# Chat local por padrão; n8n é opcional
+USE_N8N=false
+
 # PostgreSQL - Memória do Chat
 POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
@@ -659,6 +662,15 @@ else
     log_info "GLiNER/BERTimbau: omitido (GLINER_BERT=true para inferência; GLINER_TRAIN=true para GPU)"
 fi
 
+N8N_ENABLED=false
+if grep -qiE '^[[:space:]]*USE_N8N[[:space:]]*=[[:space:]]*(true|1|yes|on)[[:space:]]*$' .env 2>/dev/null; then
+    N8N_ENABLED=true
+    COMPOSE_PROFILE_ARGS+=(--profile n8n)
+    log_info "n8n ativo (USE_N8N=true)"
+else
+    log_info "Chat local ativo; n8n omitido (USE_N8N=false)"
+fi
+
 # Preparar docker-compose baseado no modo
 COMPOSE_FILE="docker-compose.yml"
 
@@ -690,12 +702,15 @@ fi
 log_info "Iniciando serviços Docker..."
 
 if [ "$DEV_MODE" = true ]; then
-    if [ -n "$GLINER_COMPOSE_SERVICE" ]; then
-        docker compose "${COMPOSE_PROFILE_ARGS[@]}" up -d qdrant postgres n8n rag-demo-app "$GLINER_COMPOSE_SERVICE"
-    else
-        docker compose up -d qdrant postgres n8n rag-demo-app
+    DEV_SERVICES=(qdrant postgres rag-demo-app)
+    if [ "$N8N_ENABLED" = true ]; then
+        DEV_SERVICES+=(n8n)
     fi
-    log_info "Serviços iniciados em modo desenvolvimento (incluindo PostgreSQL e n8n)"
+    if [ -n "$GLINER_COMPOSE_SERVICE" ]; then
+        DEV_SERVICES+=("$GLINER_COMPOSE_SERVICE")
+    fi
+    docker compose "${COMPOSE_PROFILE_ARGS[@]}" up -d "${DEV_SERVICES[@]}"
+    log_info "Serviços iniciados em modo desenvolvimento"
 else
     docker compose "${COMPOSE_PROFILE_ARGS[@]}" up -d
     log_info "Todos os serviços iniciados"
@@ -750,23 +765,26 @@ fi
 
 check_service "RAG-Demo App" "http://localhost:5000/api/test"
 
-# Verificar n8n (em desenvolvimento e produção)
-log_info "Verificando n8n (pode demorar mais)..."
-n8n_ready=false
-for i in {1..6}; do
-    sleep 10
-    if curl -f "http://localhost:5678" &> /dev/null; then
-        log_success "n8n está rodando"
-        n8n_ready=true
-        break
-    else
-        log_info "Aguardando n8n... (tentativa $i/6)"
-    fi
-done
+if [ "$N8N_ENABLED" = true ]; then
+    log_info "Verificando n8n (pode demorar mais)..."
+    n8n_ready=false
+    for i in {1..6}; do
+        sleep 10
+        if curl -f "http://localhost:5678" &> /dev/null; then
+            log_success "n8n está rodando"
+            n8n_ready=true
+            break
+        else
+            log_info "Aguardando n8n... (tentativa $i/6)"
+        fi
+    done
 
-if [ "$n8n_ready" = false ]; then
-    log_warning "n8n ainda está inicializando (normal para primeira execução)"
-    log_info "Acesse http://localhost:5678 em alguns minutos"
+    if [ "$n8n_ready" = false ]; then
+        log_warning "n8n ainda está inicializando (normal para primeira execução)"
+        log_info "Acesse http://localhost:5678 em alguns minutos"
+    fi
+else
+    log_info "Verificação do n8n ignorada; o chat local usa Qdrant diretamente"
 fi
 
 # Executar verificações adicionais
@@ -813,22 +831,32 @@ echo "╠═══════════════════════�
 echo "║  🌐 RAG-Demo:        http://localhost:5000                  ║"
 echo "║  🔍 Qdrant:          http://localhost:6333/dashboard        ║"
 echo "║  🗄️  PostgreSQL:      localhost:5432                        ║"
-echo "║  🔧 n8n:             http://localhost:5678                  ║"
+if [ "$N8N_ENABLED" = true ]; then
+    echo "║  🔧 n8n:             http://localhost:5678                  ║"
+else
+    echo "║  🔧 n8n:             desativado (chat local)                ║"
+fi
 echo "╚══════════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 
 echo -e "${GREEN}"
 echo "🔑 Credenciais:"
 echo "   • PostgreSQL: chat_user / chat_password"
-echo "   • n8n: admin / admin123"
+if [ "$N8N_ENABLED" = true ]; then
+    echo "   • n8n: admin / admin123"
+fi
 echo -e "${NC}"
 
 echo -e "${YELLOW}"
 echo "📚 Próximos passos:"
 echo "   1. Acesse http://localhost:5000"
-echo "   2. Configure workflows no n8n (http://localhost:5678)"
-echo "   3. Configure credenciais PostgreSQL no n8n"
-echo "   4. Use o Postgres Chat Memory node nos workflows"
+if [ "$N8N_ENABLED" = true ]; then
+    echo "   2. Configure workflows no n8n (http://localhost:5678)"
+    echo "   3. Configure credenciais PostgreSQL no n8n"
+    echo "   4. Use o Postgres Chat Memory node nos workflows"
+else
+    echo "   2. O chat local consulta Qdrant sem depender do n8n"
+fi
 echo "   5. Crie uma nova collection"
 echo "   6. Faça upload de um documento"
 echo "   7. Teste o gerador de Q&A"
@@ -874,12 +902,14 @@ echo "   • Tabela principal: chat_messages"
 echo "   • Para mais detalhes, consulte: docs/postgres-chat-memory.md"
 
 echo ""
-log_info "🔧 Informações sobre n8n:"
-echo "   • Versão estável: latest (com correções de permissões)"
-echo "   • Permissões configuradas automaticamente (UID 1000)"
-echo "   • Primeiro acesso pode demorar 2-3 minutos"
-echo "   • Acesso: http://localhost:5678 (admin/admin123)"
-echo "   • Volumes persistidos em ./volumes/n8n/"
+if [ "$N8N_ENABLED" = true ]; then
+    log_info "🔧 Informações sobre n8n:"
+    echo "   • Primeiro acesso pode demorar 2-3 minutos"
+    echo "   • Acesso: http://localhost:5678 (admin/admin123)"
+    echo "   • Volumes persistidos em ./volumes/n8n/"
+else
+    log_info "🔧 n8n opcional: defina USE_N8N=true para ativar os workflows"
+fi
 
 echo ""
 log_info "🗄️ Informações sobre PostgreSQL:"

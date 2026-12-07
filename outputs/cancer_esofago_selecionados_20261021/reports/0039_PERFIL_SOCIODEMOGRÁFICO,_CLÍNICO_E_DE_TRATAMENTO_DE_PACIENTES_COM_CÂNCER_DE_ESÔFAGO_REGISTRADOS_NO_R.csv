@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0039_PERFIL_SOCIODEMOGRÁFICO,_CLÍNICO_E_DE_TRATAMENTO_DE_PACIENTES_COM_CÂNCER_DE_ESÔFAGO_REGISTRADOS_NO_R.pdf",27642,18763,True,23,4,Seção bibliográfica removida; revisar o ponto de corte. 4 linhas repetitivas ou paginação removidas. 23 citações bibliográficas removidas.,ok

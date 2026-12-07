@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0283_Linfoma_esofágico_primário.pdf,9904,7872,True,15,10,Seção bibliográfica removida; revisar o ponto de corte. 10 linhas repetitivas ou paginação removidas. 15 citações bibliográficas removidas.,ok

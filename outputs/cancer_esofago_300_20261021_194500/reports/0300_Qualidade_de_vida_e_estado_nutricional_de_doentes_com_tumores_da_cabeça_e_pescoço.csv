@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0300_Qualidade_de_vida_e_estado_nutricional_de_doentes_com_tumores_da_cabeça_e_pescoço.pdf,297758,198671,True,3,131,Seção bibliográfica removida; revisar o ponto de corte. 131 linhas repetitivas ou paginação removidas. 3 citações bibliográficas removidas.,ok

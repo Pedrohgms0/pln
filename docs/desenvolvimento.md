@@ -18,6 +18,22 @@ Para iniciar manualmente o ambiente base:
 docker compose up -d --build
 ```
 
+O chat local é o padrão e não depende do n8n nem da chave de criptografia dele. Para ativar os workflows n8n, defina `USE_N8N=true` no `.env` e inicie o profile:
+
+```bash
+docker compose --profile n8n up -d n8n rag-demo-app
+```
+
+### Testar o Chat Multi-Agente pelo n8n
+
+1. Configure `USE_N8N=true` no `.env` e suba o stack com `./setup.sh` ou `docker compose --profile n8n up -d`.
+2. Abra `http://localhost:5678` e importe primeiro `n8n-workflows/busca-qdrant-densa-cancer-esofago.json`, depois `n8n-workflows/agent-proxy-cancer-esofago.json`.
+3. Os arquivos referenciam as credenciais já existentes nesta instância. Em **Qdrant account**, use URL `http://qdrant:6333` e a mesma API key de `QDRANT_API_KEY` no `.env`. Em **Postgres account**, use host `postgres`, porta `5432`, banco `chat_memory`, usuário `chat_user`, senha `chat_password` e SSL desativado. Em **OpenAI account**, configure a chave OpenAI usada para os embeddings e o chat.
+4. Para usar o modo de teste, abra o workflow, clique em **Execute workflow** e mantenha a escuta ativa. Na aplicação, abra **Chat Multi-Agente**, selecione modelos e collections, marque **Usar webhook de teste** e envie uma pergunta.
+5. Para chamadas permanentes, ative o workflow no n8n, desmarque o modo de teste e configure `N8N_WEBHOOK_URL=http://n8n:5678/webhook/agent-proxy`.
+
+O navegador envia as mensagens à aplicação Flask, que chama o n8n usando `N8N_TEST_WEBHOOK_URL` ou `N8N_WEBHOOK_URL`. Isso mantém as URLs internas do Docker fora do navegador. Os JSONs guardam referências às credenciais do n8n, nunca os segredos; ao importar em outra instância, selecione as credenciais correspondentes nos nós.
+
 Com GLiNER em CPU:
 
 ```bash
@@ -40,7 +56,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m spacy download pt_core_news_md
 cp env.example .env
-docker compose up -d qdrant postgres n8n
+docker compose up -d qdrant postgres
 python app.py
 ```
 

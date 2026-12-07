@@ -79,7 +79,7 @@ class RAGChatService:
         self.vector_store = QdrantVectorStore()
         self.multi_agent_service = MultiAgentChatService()
         self.use_qdrant = True
-        self.use_n8n = True  # Flag para habilitar/desabilitar N8N
+        self.use_n8n = config.USE_N8N
         self.sessions: Dict[str, ChatSession] = {}
     
     def create_session(self) -> str:
@@ -278,7 +278,11 @@ class RAGChatService:
                 for doc in relevant_docs[:3]:
                     source_collection = doc.get('source_collection') or doc.get('knowledge_source', 'unknown')
                     text = doc.get('text') or doc.get('content', '')
-                    context_parts.append(f"[Collection: {source_collection}]\n{text}")
+                    chunk_id = doc.get('chunk_id')
+                    source = f"[Collection: {source_collection}]"
+                    if chunk_id:
+                        source += f" [Chunk: {chunk_id}]"
+                    context_parts.append(f"{source}\n{text}")
                 context = "\n\n".join(context_parts)
             
             # Construir histórico de chat
@@ -300,7 +304,7 @@ Histórico da conversa:
 
 Pergunta do usuário: {query}
 
-Responda de forma clara e educativa, baseando-se no contexto fornecido. Se não houver informações relevantes no contexto, seja honesto sobre isso.
+Responda de forma clara e educativa, baseando-se no contexto fornecido. Cite cada afirmação factual com o identificador [chunk_id] exibido junto ao trecho. Não invente citações. Se não houver informações relevantes no contexto, seja honesto sobre isso.
 
 Resposta:"""
             

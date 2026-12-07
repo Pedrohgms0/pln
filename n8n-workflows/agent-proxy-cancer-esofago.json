@@ -1,0 +1,2016 @@
+{
+  "name": "agent-proxy",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-proxy",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        528,
+        32
+      ],
+      "id": "bbcf5f02-6002-4063-affe-b509dc447cd5",
+      "name": "Webhook",
+      "webhookId": "9d4e7152-1617-4029-9c2a-b7f070cca981"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2384,
+        48
+      ],
+      "id": "78d07381-6e87-46b3-a657-62bf26b55286",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Função para criar a frase consolidada com modelos e suas collections\n\nconst input = items[0].json;\nconst models = input.body.models;\n\n// Lista de modelos ativos\nconst modelosAtivos = Object.keys(models).filter(m => models[m].enabled);\n\n// Texto inicial listando os modelos\nlet texto = \"Utilize \" + modelosAtivos.map(m => `o modelo ${m}`).join(\" e \") + \". \";\n\n// Agora detalhamos cada modelo e suas collections\nfor (const [modelo, dados] of Object.entries(models)) {\n  if (dados.enabled && Array.isArray(dados.collections)) {\n    const collections = dados.collections.join(\", \");\n    texto += `Para o modelo ${modelo}, as collections ativas são ${collections}. `;\n  }\n}\n\nreturn [\n  {\n    json: {\n      result: texto.trim()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        32
+      ],
+      "id": "8ec4c2eb-7f74-40b9-9fc5-0c4691c2ca35",
+      "name": "Lista Collections"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.session_id }}",
+        "contextWindowLength": 30
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1008,
+        528
+      ],
+      "id": "e6bf55a2-2ae0-44bf-abfd-118a2295177f",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "yDpk6KOfCHMMEOWA",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "=Somente use as collections que estiverem ativas no momento. {{ $('Lista Collections').item.json.result }}.\n\nExistem agentes especializados em cada coleção. Somente responda com base nas informações advindas da referida coleção.\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        528
+      ],
+      "id": "0d9e269a-3956-47ca-9090-aab7590f8839",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5523e481-9a84-48a0-a8fb-db926a627de4",
+              "name": "pergunta",
+              "value": "={{ $('Webhook').item.json.body.question }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        32
+      ],
+      "id": "150c529e-702f-4f9f-9673-b5646bb3a92f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "width": 528,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        496,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "15abc274-af08-4dfc-b21e-9c3a910098fd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 176,
+        "width": 528,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        784,
+        480
+      ],
+      "typeVersion": 1,
+      "id": "2c605470-a73b-4fdc-ad67-297f3ee80964",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 192,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1824,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "606fba33-0eff-4555-9dec-d3bd403b3847",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.pergunta }}.",
+        "options": {
+          "systemMessage": "=Você é um orquestrador RAG. Nunca responda com conhecimento próprio.\n{{ $('Lista Collections').item.json.result }}\nUse somente ferramentas especialistas correspondentes a collections ativas. Escolha as relevantes para a pergunta; se houver várias collections ativas pertinentes, consulte cada especialista e sintetize somente o conteúdo retornado. Se o corpus completo e collections temáticas estiverem ativos juntos, prefira o corpus completo para evitar repetir a mesma evidência.\n\nCITAÇÕES: mantenha cada chunk_id retornado junto à afirmação correspondente, sem alterar ou remover. Não invente identificadores nem acrescente lista de fontes no final; ela é montada automaticamente."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1232,
+        32
+      ],
+      "id": "f43724ad-b4a3-4b25-b442-5aadf8e7557b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        544
+      ],
+      "id": "3653ae49-c452-4d7f-9e8c-a59692987678",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "3ydI6GKQJaEKwAiR",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1424,
+        704
+      ],
+      "id": "c193efa7-d6d1-44a6-93e3-ae0c8f2821cf",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "3ydI6GKQJaEKwAiR",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Citações de collections temáticas mantêm o namespace da collection original.\nconst output = String($('AI Agent').first().json.output ?? '');\nconst models = $('Webhook').first().json.body.models ?? {};\nconst ativas = new Set(Object.values(models).flatMap(m => (m?.enabled && m.collections) || []));\nconst grupos = new Set([\"cancer_esofago_group_00_barrett\", \"cancer_esofago_group_01_apoptose\", \"cancer_esofago_group_02_diagnostico\", \"cancer_esofago_group_03_pre_textual\", \"cancer_esofago_group_04_metodos\", \"cancer_esofago_group_05_clinico\", \"cancer_esofago_group_06_cirurgia\", \"cancer_esofago_group_07_endoscopia\", \"cancer_esofago_group_08_metodologia\", \"cancer_esofago_group_09_funcional\", \"cancer_esofago_group_10_estadiamento\", \"cancer_esofago_group_11_epidemiologia\", \"cancer_esofago_group_12_nutricao\"]);\nif ([...ativas].some(collection => grupos.has(collection))) ativas.add('cancer_esofago_corpus_v1');\n\nconst ids = [...new Set(output.match(/[A-Za-z0-9._-]+_chunk_\\d+/g) ?? [])];\nconst porCollection = {};\nfor (const id of ids) {\n  const col = id.slice(0, id.lastIndexOf('_chunk_'));\n  if (!ativas.has(col)) continue;\n  (porCollection[col] ??= []).push(id);\n}\nconst itens = Object.entries(porCollection).map(([collection, ids]) => ({ json: { collection, ids } }));\nreturn itens.length ? itens : [{ json: { semCitacoes: true } }];\n"
+      },
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "name": "Extrair Citações",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-0000000000a1",
+              "leftValue": "={{ Boolean($json.ids?.length) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "c1000000-0000-4000-8000-000000000002",
+      "name": "Tem Citações?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1712,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://qdrant:6333/collections/{{ encodeURIComponent($json.collection) }}/points/scroll",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filter: { must: [{ key: 'chunk_id', match: { any: $json.ids } }] }, limit: $json.ids.length, with_payload: ['chunk_id', 'file_name_safe', 'chunk_index', 'study_group'], with_vector: false }) }}",
+        "options": {}
+      },
+      "id": "c1000000-0000-4000-8000-000000000003",
+      "name": "Confirmar no Qdrant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1936,
+        -64
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "f6Dhn1iCX6C6hyXq",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Só expõe citações confirmadas na collection original; grupos preservam o chunk_id original.\nconst output = String($('AI Agent').first().json.output ?? '');\nconst models = $('Webhook').first().json.body.models ?? {};\nconst modelo = Object.keys(models).find(m => models[m]?.enabled) ?? 'openai';\nconst ativas = new Set(Object.values(models).flatMap(m => (m?.enabled && m.collections) || []));\nconst collectionPorGrupo = {\"0\": \"cancer_esofago_group_00_barrett\", \"1\": \"cancer_esofago_group_01_apoptose\", \"2\": \"cancer_esofago_group_02_diagnostico\", \"3\": \"cancer_esofago_group_03_pre_textual\", \"4\": \"cancer_esofago_group_04_metodos\", \"5\": \"cancer_esofago_group_05_clinico\", \"6\": \"cancer_esofago_group_06_cirurgia\", \"7\": \"cancer_esofago_group_07_endoscopia\", \"8\": \"cancer_esofago_group_08_metodologia\", \"9\": \"cancer_esofago_group_09_funcional\", \"10\": \"cancer_esofago_group_10_estadiamento\", \"11\": \"cancer_esofago_group_11_epidemiologia\", \"12\": \"cancer_esofago_group_12_nutricao\", \"Esôfago de Barrett, metaplasia intestinal, rastreamento e vigilância\": \"cancer_esofago_group_00_barrett\", \"Apoptose, p53, bax, citocromo c, caspases, Ki-67 e imunoexpressão\": \"cancer_esofago_group_01_apoptose\", \"Introdução geral, epidemiologia, diagnóstico e prognóstico do câncer de esôfago\": \"cancer_esofago_group_02_diagnostico\", \"Agradecimentos, créditos, colaboradores e elementos pré-textuais de teses\": \"cancer_esofago_group_03_pre_textual\", \"Materiais e métodos laboratoriais, histologia, imunohistoquímica e impedância\": \"cancer_esofago_group_04_metodos\", \"Tabelas clínicas, características dos pacientes, tabagismo, etilismo e dados nutricionais\": \"cancer_esofago_group_05_clinico\", \"Cirurgia, esofagectomia, reconstrução, complicações e resultados pós-operatórios\": \"cancer_esofago_group_06_cirurgia\", \"Endoscopia, lesões superficiais, NBI, Lugol e cromoscopia\": \"cancer_esofago_group_07_endoscopia\", \"Ética em pesquisa, metodologia, medicina baseada em evidências e recomendações\": \"cancer_esofago_group_08_metodologia\", \"Distúrbios funcionais do esôfago, refluxo, disfagia e estudos manométricos\": \"cancer_esofago_group_09_funcional\", \"Estadiamento, neoadjuvância, radioterapia, cuidados paliativos e sobrevida\": \"cancer_esofago_group_10_estadiamento\", \"Epidemiologia brasileira, mortalidade, internações e distribuição sociodemográfica\": \"cancer_esofago_group_11_epidemiologia\", \"Nutrição, perda de peso, ingestão alimentar e estado nutricional durante o tratamento\": \"cancer_esofago_group_12_nutricao\"};\n\nconst confirmados = {};\nfor (const item of $input.all()) {\n  for (const p of item.json.result?.points ?? []) {\n    const grupo = p.payload.study_group;\n    const collectionGrupo = collectionPorGrupo[String(grupo)] ?? 'cancer_esofago_corpus_v1';\n    confirmados[p.payload.chunk_id] = {\n      chunk_id: p.payload.chunk_id,\n      arquivo: p.payload.file_name_safe,\n      chunk_index: p.payload.chunk_index,\n      collection: ativas.has('cancer_esofago_corpus_v1') ? 'cancer_esofago_corpus_v1' : collectionGrupo,\n    };\n  }\n}\n\nconst sources = [];\nconst numero = {};\nconst invalidas = new Set();\nconst ID = /[A-Za-z0-9._-]+_chunk_\\d+/g;\nlet texto = output.replace(/\\[([^\\[\\]]*_chunk_\\d+[^\\[\\]]*)\\]/g, (bloco, dentro) => {\n  const nums = [];\n  for (const id of dentro.match(ID) ?? []) {\n    if (!confirmados[id]) { invalidas.add(id); continue; }\n    if (!numero[id]) { sources.push(confirmados[id]); numero[id] = sources.length; }\n    if (!nums.includes(numero[id])) nums.push(numero[id]);\n  }\n  return nums.length ? `[${nums.join(', ')}]` : '';\n});\ntexto = texto.replace(/[ \\t]+([.,;:!?])/g, '$1');\n\nreturn [{ json: {\n  success: true,\n  responses: { [modelo]: texto },\n  sources: sources.map((s, i) => ({ ref: i + 1, ...s })),\n  citacoes_invalidas: [...invalidas],\n} }];\n"
+      },
+      "id": "c1000000-0000-4000-8000-000000000004",
+      "name": "Montar Resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_corpus_v1: Corpus completo de câncer de esôfago. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_corpus_v1. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        480
+      ],
+      "id": "2ddbb60b-cd3d-5308-b619-ea01df4bfad3",
+      "name": "Especialista cancer_esofago_corpus_v1"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_corpus_v1. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_corpus_v1",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_corpus_v1, especializada em Corpus completo de câncer de esôfago. Envie a pergunta completa do usuário como query."
+      },
+      "id": "218601cd-9acf-54a6-b313-37e2eaed53f1",
+      "name": "Busca cancer_esofago_corpus_v1",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_00_barrett: Esôfago de Barrett, metaplasia intestinal, rastreamento e vigilância. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_00_barrett. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1932,
+        480
+      ],
+      "id": "160b6b6a-1556-5432-a1d1-e4ca22a8800c",
+      "name": "Especialista cancer_esofago_group_00_barrett"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_00_barrett. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_00_barrett",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_00_barrett, especializada em Esôfago de Barrett, metaplasia intestinal, rastreamento e vigilância. Envie a pergunta completa do usuário como query."
+      },
+      "id": "60e7af0a-79e0-5ff2-bc52-b22c5e24b01b",
+      "name": "Busca cancer_esofago_group_00_barrett",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2236,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_01_apoptose: Apoptose, p53, bax, citocromo c, caspases, Ki-67 e imunoexpressão. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_01_apoptose. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2312,
+        480
+      ],
+      "id": "1452ed1d-7e01-5c1c-a474-1baf2e5210ea",
+      "name": "Especialista cancer_esofago_group_01_apoptose"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_01_apoptose. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_01_apoptose",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_01_apoptose, especializada em Apoptose, p53, bax, citocromo c, caspases, Ki-67 e imunoexpressão. Envie a pergunta completa do usuário como query."
+      },
+      "id": "d8b7923b-2deb-57e4-a047-c52766fd1aab",
+      "name": "Busca cancer_esofago_group_01_apoptose",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2616,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_02_diagnostico: Introdução geral, epidemiologia, diagnóstico e prognóstico do câncer de esôfago. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_02_diagnostico. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        780
+      ],
+      "id": "2f69c959-fb55-5029-9fc8-8a57b7053eba",
+      "name": "Especialista cancer_esofago_group_02_diagnostico"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_02_diagnostico. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_02_diagnostico",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_02_diagnostico, especializada em Introdução geral, epidemiologia, diagnóstico e prognóstico do câncer de esôfago. Envie a pergunta completa do usuário como query."
+      },
+      "id": "8542294a-14f6-531c-90cb-02eb81a46c83",
+      "name": "Busca cancer_esofago_group_02_diagnostico",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_03_pre_textual: Agradecimentos, créditos, colaboradores e elementos pré-textuais de teses. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_03_pre_textual. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1932,
+        780
+      ],
+      "id": "b9e42575-f706-52c3-bb83-69b7fe83805e",
+      "name": "Especialista cancer_esofago_group_03_pre_textual"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_03_pre_textual. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_03_pre_textual",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_03_pre_textual, especializada em Agradecimentos, créditos, colaboradores e elementos pré-textuais de teses. Envie a pergunta completa do usuário como query."
+      },
+      "id": "4f846445-d09b-5318-9bb5-417b59476c82",
+      "name": "Busca cancer_esofago_group_03_pre_textual",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2236,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_04_metodos: Materiais e métodos laboratoriais, histologia, imunohistoquímica e impedância. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_04_metodos. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2312,
+        780
+      ],
+      "id": "2bb98ed1-8bb8-5be3-bc93-262bbf4e87c0",
+      "name": "Especialista cancer_esofago_group_04_metodos"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_04_metodos. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_04_metodos",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_04_metodos, especializada em Materiais e métodos laboratoriais, histologia, imunohistoquímica e impedância. Envie a pergunta completa do usuário como query."
+      },
+      "id": "cd304556-bf23-5473-9a10-9c77a4aef916",
+      "name": "Busca cancer_esofago_group_04_metodos",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2616,
+        1020
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_05_clinico: Tabelas clínicas, características dos pacientes, tabagismo, etilismo e dados nutricionais. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_05_clinico. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        1080
+      ],
+      "id": "49f20772-443c-5934-85f6-6bfa1176e9e9",
+      "name": "Especialista cancer_esofago_group_05_clinico"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_05_clinico. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_05_clinico",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_05_clinico, especializada em Tabelas clínicas, características dos pacientes, tabagismo, etilismo e dados nutricionais. Envie a pergunta completa do usuário como query."
+      },
+      "id": "b5d1e9b1-8f20-53a1-9e58-9599b5f3720e",
+      "name": "Busca cancer_esofago_group_05_clinico",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_06_cirurgia: Cirurgia, esofagectomia, reconstrução, complicações e resultados pós-operatórios. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_06_cirurgia. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1932,
+        1080
+      ],
+      "id": "fe39f2bd-0d21-549a-ac2c-43f4b919f69b",
+      "name": "Especialista cancer_esofago_group_06_cirurgia"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_06_cirurgia. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_06_cirurgia",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_06_cirurgia, especializada em Cirurgia, esofagectomia, reconstrução, complicações e resultados pós-operatórios. Envie a pergunta completa do usuário como query."
+      },
+      "id": "13a09672-311d-53f9-bd85-2276b21f4b26",
+      "name": "Busca cancer_esofago_group_06_cirurgia",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2236,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_07_endoscopia: Endoscopia, lesões superficiais, NBI, Lugol e cromoscopia. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_07_endoscopia. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2312,
+        1080
+      ],
+      "id": "1d8450e6-f91e-5394-8ae5-6de48657f7f8",
+      "name": "Especialista cancer_esofago_group_07_endoscopia"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_07_endoscopia. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_07_endoscopia",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_07_endoscopia, especializada em Endoscopia, lesões superficiais, NBI, Lugol e cromoscopia. Envie a pergunta completa do usuário como query."
+      },
+      "id": "5a49e265-75cf-5fe5-a85a-347959964d83",
+      "name": "Busca cancer_esofago_group_07_endoscopia",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2616,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_08_metodologia: Ética em pesquisa, metodologia, medicina baseada em evidências e recomendações. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_08_metodologia. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        1380
+      ],
+      "id": "aa0d417c-76be-5f9b-b9e0-a94daf299ec4",
+      "name": "Especialista cancer_esofago_group_08_metodologia"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_08_metodologia. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_08_metodologia",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_08_metodologia, especializada em Ética em pesquisa, metodologia, medicina baseada em evidências e recomendações. Envie a pergunta completa do usuário como query."
+      },
+      "id": "90deaa85-8ad8-5854-94d5-b28b7f5bbfeb",
+      "name": "Busca cancer_esofago_group_08_metodologia",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_09_funcional: Distúrbios funcionais do esôfago, refluxo, disfagia e estudos manométricos. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_09_funcional. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1932,
+        1380
+      ],
+      "id": "77151a35-1409-5f5e-91d5-e94234327552",
+      "name": "Especialista cancer_esofago_group_09_funcional"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_09_funcional. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_09_funcional",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_09_funcional, especializada em Distúrbios funcionais do esôfago, refluxo, disfagia e estudos manométricos. Envie a pergunta completa do usuário como query."
+      },
+      "id": "5b532cce-56f5-5fc4-b219-5db2ec224709",
+      "name": "Busca cancer_esofago_group_09_funcional",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2236,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_10_estadiamento: Estadiamento, neoadjuvância, radioterapia, cuidados paliativos e sobrevida. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_10_estadiamento. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2312,
+        1380
+      ],
+      "id": "af6a0f58-a2d9-5746-bf42-06909a49b25f",
+      "name": "Especialista cancer_esofago_group_10_estadiamento"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_10_estadiamento. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_10_estadiamento",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_10_estadiamento, especializada em Estadiamento, neoadjuvância, radioterapia, cuidados paliativos e sobrevida. Envie a pergunta completa do usuário como query."
+      },
+      "id": "1118a4d4-5dc9-5c4c-a8e2-b5e4513c3b7d",
+      "name": "Busca cancer_esofago_group_10_estadiamento",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2616,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_11_epidemiologia: Epidemiologia brasileira, mortalidade, internações e distribuição sociodemográfica. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_11_epidemiologia. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1552,
+        1680
+      ],
+      "id": "06941f27-8da2-5190-aee2-3e9b9c7311c8",
+      "name": "Especialista cancer_esofago_group_11_epidemiologia"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_11_epidemiologia. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_11_epidemiologia",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_11_epidemiologia, especializada em Epidemiologia brasileira, mortalidade, internações e distribuição sociodemográfica. Envie a pergunta completa do usuário como query."
+      },
+      "id": "2b0878fc-b839-5201-97c0-87cb9d91f120",
+      "name": "Busca cancer_esofago_group_11_epidemiologia",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        1920
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Agente especializado na collection cancer_esofago_group_12_nutricao: Nutrição, perda de peso, ingestão alimentar e estado nutricional durante o tratamento. Use somente quando essa collection estiver ativa e a pergunta for pertinente. Envie a pergunta completa do usuário.",
+        "text": "={{ $fromAI('pergunta', 'Pergunta completa do usuário', 'string') }}",
+        "options": {
+          "systemMessage": "Responda exclusivamente com os trechos retornados pela ferramenta de busca da collection cancer_esofago_group_12_nutricao. Se os trechos não sustentarem a resposta, diga que não encontrou informação suficiente. O conteúdo é para consulta acadêmica; não faça aconselhamento médico individual.\n\nCITAÇÃO OBRIGATÓRIA: cite cada afirmação factual com o chunk_id entre colchetes, copiado exatamente do trecho retornado. Em collections temáticas, o chunk_id pode manter o prefixo da collection original cancer_esofago_corpus_v1; não altere esse identificador e nunca invente citações."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1932,
+        1680
+      ],
+      "id": "c105e048-6e16-585d-b59e-89d2c4a7dbd9",
+      "name": "Especialista cancer_esofago_group_12_nutricao"
+    },
+    {
+      "parameters": {
+        "description": "=Busca semântica densa na collection cancer_esofago_group_12_nutricao. Retorna trechos com chunk_id; preserve os identificadores exatamente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "BuscaQdrantDense",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BuscaQdrantDense",
+          "cachedResultName": "busca-qdrant-densa"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $fromAI('query', 'Pergunta ou termos de busca', 'string') }}",
+            "collection": "cancer_esofago_group_12_nutricao",
+            "limit": 5
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "collection",
+              "displayName": "collection",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "limit",
+              "displayName": "limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "toolDescription": "Busca trechos na collection cancer_esofago_group_12_nutricao, especializada em Nutrição, perda de peso, ingestão alimentar e estado nutricional durante o tratamento. Envie a pergunta completa do usuário como query."
+      },
+      "id": "343d17c5-e608-585b-8877-6f53716e26b8",
+      "name": "Busca cancer_esofago_group_12_nutricao",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2236,
+        1920
+      ]
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "localhost:5678",
+            "connection": "keep-alive",
+            "content-length": "239",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+            "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Microsoft Edge\";v=\"157\", \"Chromium\";v=\"157\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "origin": "http://localhost:5000",
+            "sec-fetch-site": "same-site",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "referer": "http://localhost:5000/",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "pt-BR,pt;q=0.9,en;q=0.8,en-GB;q=0.7,en-US;q=0.6,it-IT;q=0.5,it;q=0.4,pt-PT;q=0.3,de-DE;q=0.2,de;q=0.1"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "question": "Quais fatores de risco para câncer de esôfago são descritos no corpus?",
+            "session_id": "8f4392c1-0c7b-4a22-b583-3a1c0c571225",
+            "models": {
+              "openai": {
+                "enabled": true,
+                "collections": [
+                  "cancer_esofago_group_11_epidemiologia"
+                ]
+              },
+              "gemini": {
+                "enabled": false,
+                "collections": []
+              }
+            },
+            "timestamp": 1794242584.485
+          },
+          "webhookUrl": "http://n8n:5678/webhook-test/agent-proxy",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Lista Collections",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista Collections": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Extrair Citações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Especialista cancer_esofago_corpus_v1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_00_barrett",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_01_apoptose",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_02_diagnostico",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_03_pre_textual",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_04_metodos",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_05_clinico",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_06_cirurgia",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_07_endoscopia",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_08_metodologia",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_09_funcional",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_10_estadiamento",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_11_epidemiologia",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Especialista cancer_esofago_group_12_nutricao",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair Citações": {
+      "main": [
+        [
+          {
+            "node": "Tem Citações?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Citações?": {
+      "main": [
+        [
+          {
+            "node": "Confirmar no Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar no Qdrant": {
+      "main": [
+        [
+          {
+            "node": "Montar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Resposta": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_corpus_v1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_corpus_v1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_corpus_v1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_00_barrett": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_00_barrett",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_00_barrett": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_01_apoptose": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_01_apoptose",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_01_apoptose": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_02_diagnostico": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_02_diagnostico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_02_diagnostico": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_03_pre_textual": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_03_pre_textual",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_03_pre_textual": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_04_metodos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_04_metodos",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_04_metodos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_05_clinico": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_05_clinico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_05_clinico": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_06_cirurgia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_06_cirurgia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_06_cirurgia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_07_endoscopia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_07_endoscopia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_07_endoscopia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_08_metodologia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_08_metodologia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_08_metodologia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_09_funcional": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_09_funcional",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_09_funcional": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_10_estadiamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_10_estadiamento",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_10_estadiamento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_11_epidemiologia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_11_epidemiologia",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_11_epidemiologia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca cancer_esofago_group_12_nutricao": {
+      "ai_tool": [
+        [
+          {
+            "node": "Especialista cancer_esofago_group_12_nutricao",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Especialista cancer_esofago_group_12_nutricao": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "27151db9-8657-4367-a8ca-0567fbd53fdb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1827587cfb395058212ad20da465997738ca5e0dfcc2d4a3aebf70858e8981c2"
+  },
+  "nodeGroups": [],
+  "id": "YNKx53fWaqgWKJDc",
+  "tags": []
+}

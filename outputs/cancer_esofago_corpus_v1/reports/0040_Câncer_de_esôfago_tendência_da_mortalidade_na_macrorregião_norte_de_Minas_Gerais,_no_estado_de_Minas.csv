@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0040_Câncer_de_esôfago_tendência_da_mortalidade_na_macrorregião_norte_de_Minas_Gerais,_no_estado_de_Minas.pdf",35264,26122,True,32,13,Seção bibliográfica removida; revisar o ponto de corte. 13 linhas repetitivas ou paginação removidas. 32 citações bibliográficas removidas.,ok

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0245_Estimativa_de_custos_de_pacientes_com_câncer_em_unidade_de_cuidados_paliativos.pdf,357807,308107,True,259,249,Seção bibliográfica removida; revisar o ponto de corte. 249 linhas repetitivas ou paginação removidas. 259 citações bibliográficas removidas.,ok

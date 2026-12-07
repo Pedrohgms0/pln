@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0119_Doença_do_refluxo_gastroesofágico_fisiopatologia,_diagnóstico_e_tratamento.pdf",25552,22530,True,20,9,Seção bibliográfica removida; revisar o ponto de corte. 9 linhas repetitivas ou paginação removidas. 20 citações bibliográficas removidas.,ok

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0086_ESTUDO_EPIDEMIOLÓGICO_DA_LOCALIZAÇÃO_PRIMÁRIA_DE_TUMORES_EM_TRABALHADORES_BRASILEIROS.pdf,46708,37299,True,15,18,Seção bibliográfica removida; revisar o ponto de corte. 18 linhas repetitivas ou paginação removidas. 15 citações bibliográficas removidas.,ok

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+"0062_Caracterização_de_óbitos_por_Neoplasia_Maligna_de_Esôfago,_um_retrato_do_Brasil_dos_últimos_10_anos_.pdf",20666,13166,True,14,45,Seção bibliográfica removida; revisar o ponto de corte. 45 linhas repetitivas ou paginação removidas. 14 citações bibliográficas removidas.,ok

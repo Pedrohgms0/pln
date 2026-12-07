@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0061_CARCINOMA_ESOFÁGICO_DE_CÉLULAS_ESCAMOSAS_-_RELATO_DE_CASO.pdf,8302,5739,True,17,8,Seção bibliográfica removida; revisar o ponto de corte. 8 linhas repetitivas ou paginação removidas. 17 citações bibliográficas removidas.,ok

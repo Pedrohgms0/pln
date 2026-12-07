@@ -1,0 +1,160 @@
+{
+  "name": "busca-qdrant-densa",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            },
+            {
+              "name": "collection"
+            },
+            {
+              "name": "limit",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'text-embedding-3-small', input: $json.query }) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Gerar Embedding",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "3ydI6GKQJaEKwAiR",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://qdrant:6333/collections/{{ encodeURIComponent($('When Executed by Another Workflow').item.json.collection) }}/points/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "qdrantApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.data[0].embedding, using: 'dense', limit: $('When Executed by Another Workflow').item.json.limit || 5, score_threshold: 0.2, with_payload: ['content', 'file_name_safe', 'chunk_index', 'chunk_id'] }) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Buscar no Qdrant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "f6Dhn1iCX6C6hyXq",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Formata os pontos do Qdrant para o agente. Cada trecho é identificado pelo\n// chunk_id entre colchetes — é esse identificador que o agente deve citar.\nconst pts = $input.first().json.result?.points ?? [];\nconst response = pts.length\n  ? pts.map(p =>\n      `[${p.payload?.chunk_id}] arquivo: ${p.payload?.file_name_safe ?? '?'} · trecho ${p.payload?.chunk_index ?? '?'} · score ${p.score.toFixed(3)}\\n${p.payload?.content ?? ''}`\n    ).join('\\n\\n---\\n\\n')\n  : 'Nenhum trecho relevante encontrado na coleção.';\nreturn [{ json: {\n  response,\n  total: pts.length,\n  sources: pts.map(p => ({\n    chunk_id: p.payload?.chunk_id,\n    arquivo: p.payload?.file_name_safe,\n    chunk_index: p.payload?.chunk_index,\n    score: p.score,\n  })),\n} }];\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Formatar Trechos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Contrato: cada ferramenta especialista passa sua collection como entrada; este subfluxo é compartilhado. Todas usam vetor dense text-embedding-3-small (1536 dimensões). Nas collections temáticas o chunk_id preserva o namespace de cancer_esofago_corpus_v1; a validação de citações consulta a collection original e lê study_group.",
+        "width": 440,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        144
+      ],
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Contrato dataset câncer de esôfago"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Gerar Embedding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Embedding": {
+      "main": [
+        [
+          {
+            "node": "Buscar no Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar no Qdrant": {
+      "main": [
+        [
+          {
+            "node": "Formatar Trechos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "70738fd6-67f9-4d4e-99ed-180a7fbfb002",
+  "meta": {
+    "instanceId": "1827587cfb395058212ad20da465997738ca5e0dfcc2d4a3aebf70858e8981c2"
+  },
+  "nodeGroups": [],
+  "id": "BuscaQdrantDense",
+  "tags": []
+}

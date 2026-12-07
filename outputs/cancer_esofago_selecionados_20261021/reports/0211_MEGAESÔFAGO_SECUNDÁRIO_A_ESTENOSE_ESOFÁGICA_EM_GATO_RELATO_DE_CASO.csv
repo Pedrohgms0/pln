@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0211_MEGAESÔFAGO_SECUNDÁRIO_A_ESTENOSE_ESOFÁGICA_EM_GATO_RELATO_DE_CASO.pdf,21036,17500,True,28,16,Seção bibliográfica removida; revisar o ponto de corte. 16 linhas repetitivas ou paginação removidas. 28 citações bibliográficas removidas.,ok

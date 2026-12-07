@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0024_Análise_epidemiológica_do_câncer_de_esôfago_nas_regiões_do_Brasil_nos_últimos_5_anos.pdf,21146,17945,True,22,12,Seção bibliográfica removida; revisar o ponto de corte. 12 linhas repetitivas ou paginação removidas. 22 citações bibliográficas removidas.,ok

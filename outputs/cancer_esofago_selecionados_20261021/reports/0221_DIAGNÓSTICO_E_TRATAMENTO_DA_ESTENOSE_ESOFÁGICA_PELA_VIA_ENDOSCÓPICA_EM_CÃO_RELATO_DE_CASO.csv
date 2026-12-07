@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0221_DIAGNÓSTICO_E_TRATAMENTO_DA_ESTENOSE_ESOFÁGICA_PELA_VIA_ENDOSCÓPICA_EM_CÃO_RELATO_DE_CASO.pdf,21763,18832,True,10,6,Seção bibliográfica removida; revisar o ponto de corte. 6 linhas repetitivas ou paginação removidas. 10 citações bibliográficas removidas.,ok

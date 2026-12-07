@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0150_Cateter_esofágico_para_medição_de_temperatura_durante_procedimento_de_ablação_cardíaca_por_rádiofreq.pdf,85937,73310,True,131,51,Seção bibliográfica removida; revisar o ponto de corte. 51 linhas repetitivas ou paginação removidas. 131 citações bibliográficas removidas.,ok

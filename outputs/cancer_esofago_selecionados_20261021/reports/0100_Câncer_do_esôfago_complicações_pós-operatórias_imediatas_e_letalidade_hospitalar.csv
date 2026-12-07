@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0100_Câncer_do_esôfago_complicações_pós-operatórias_imediatas_e_letalidade_hospitalar.pdf,35718,30343,True,26,19,Seção bibliográfica removida; revisar o ponto de corte. 19 linhas repetitivas ou paginação removidas. 26 citações bibliográficas removidas.,ok

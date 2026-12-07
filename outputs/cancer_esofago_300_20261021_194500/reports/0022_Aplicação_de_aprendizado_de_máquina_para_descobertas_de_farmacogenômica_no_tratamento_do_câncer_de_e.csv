@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0022_Aplicação_de_aprendizado_de_máquina_para_descobertas_de_farmacogenômica_no_tratamento_do_câncer_de_e.pdf,126822,111506,True,53,47,Seção bibliográfica removida; revisar o ponto de corte. 47 linhas repetitivas ou paginação removidas. 53 citações bibliográficas removidas.,ok

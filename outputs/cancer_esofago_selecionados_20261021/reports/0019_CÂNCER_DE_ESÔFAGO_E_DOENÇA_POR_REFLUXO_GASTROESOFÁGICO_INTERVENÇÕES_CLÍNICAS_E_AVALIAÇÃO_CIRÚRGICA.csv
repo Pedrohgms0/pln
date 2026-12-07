@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0019_CÂNCER_DE_ESÔFAGO_E_DOENÇA_POR_REFLUXO_GASTROESOFÁGICO_INTERVENÇÕES_CLÍNICAS_E_AVALIAÇÃO_CIRÚRGICA.pdf,35929,29459,True,5,47,Seção bibliográfica removida; revisar o ponto de corte. 47 linhas repetitivas ou paginação removidas. 5 citações bibliográficas removidas.,ok

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0115_Neoplasia_de_Esôfago_com_Metástase_Mamária_Relato_de_Caso.pdf,27644,20618,True,23,17,Seção bibliográfica removida; revisar o ponto de corte. 17 linhas repetitivas ou paginação removidas. 23 citações bibliográficas removidas.,ok

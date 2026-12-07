@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0034_ANÁLISE_DAS_INTERNAÇÕES_E_MORTES_POR_CÂNCER_DE_ESÔFAGO_NA_MACRORREGIÃO_DO_NORTE_DE_MINAS_GERAIS.pdf,20467,14135,True,18,5,Seção bibliográfica removida; revisar o ponto de corte. 5 linhas repetitivas ou paginação removidas. 18 citações bibliográficas removidas.,ok

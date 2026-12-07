@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0145_Análise_epidemiológica_de_óbitos_por_neoplasia_maligna_de_esôfago_na_região_norte_nos_últimos_10_ano.pdf,4468,3313,True,0,4,Seção bibliográfica removida; revisar o ponto de corte. 4 linhas repetitivas ou paginação removidas.,ok

@@ -1,0 +1,2 @@
+pdf_name,characters_before,characters_after,references_detected,citations_removed,repeated_lines_removed,warnings,status
+0001_O_CÂNCER_DE_ESÔFAGO_uma_revisão.pdf,51904,42614,True,31,36,Seção bibliográfica removida; revisar o ponto de corte. 36 linhas repetitivas ou paginação removidas. 31 citações bibliográficas removidas.,ok
